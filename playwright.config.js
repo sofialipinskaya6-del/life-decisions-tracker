@@ -1,9 +1,11 @@
 // Smoke- и a11y-тесты в браузере (Playwright).
 // SMOKE_BASE_URL — адрес проверяемой версии, например https://<пользователь>.github.io/<репозиторий>/.
-// Без него тесты собирают проект и проверяют локальный preview на http://localhost:4173/.
+// Без него тесты поднимают локальный preview сборки на http://localhost:4173<BASE_PATH>
+// (локально сначала собирают проект; в CI сборка уже сделана предыдущим шагом).
 import { defineConfig, devices } from '@playwright/test'
 
-const baseURL = process.env.SMOKE_BASE_URL || 'http://localhost:4173/'
+const localURL = `http://localhost:4173${process.env.BASE_PATH || '/'}`
+const baseURL = process.env.SMOKE_BASE_URL || localURL
 
 export default defineConfig({
   testDir: './e2e',
@@ -22,8 +24,8 @@ export default defineConfig({
   webServer: process.env.SMOKE_BASE_URL
     ? undefined
     : {
-        command: 'npm run build && npm run preview -- --port 4173 --strictPort',
-        url: 'http://localhost:4173/',
+        command: `${process.env.CI ? '' : 'npm run build && '}npm run preview -- --port 4173 --strictPort`,
+        url: localURL,
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
       },

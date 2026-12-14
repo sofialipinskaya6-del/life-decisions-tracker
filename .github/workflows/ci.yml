@@ -1,0 +1,106 @@
+# CI/CD: проверки → сборка → публикация на GitHub Pages → smoke-тест опубликованной версии.
+# Pull request: только проверки (lint, юнит-тесты, сборка, браузерные тесты на локальной сборке).
+# Push в main: то же, затем публикация и smoke по публичному HTTPS-адресу.
+# Секретов не нужно: вход учебный, тестовые аккаунты создаются в чистом браузере на лету.
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  NODE_VERSION: 24
+
+jobs:
+  check:
+    name: Проверки и сборка
+    runs-on: ubuntu-latest
+    env:
+      # Сайт на GitHub Pages живёт в подпапке /<репозиторий>/.
+      BASE_PATH: /${{ github.event.repository.name }}/
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Юнит- и компонентные тесты с покрытием
+        run: npm run test:coverage
+      - name: Сборка
+        run: npm run build
+      - name: Браузер для Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Smoke и a11y на локальной сборке
+        # Playwright сам поднимает vite preview с этой сборкой (playwright.config.js: webServer).
+        run: npx playwright test
+      - name: Отчёты тестов
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: reports-check
+          path: |
+            coverage/
+            playwright-report/
+          retention-days: 14
+      - name: Артефакт для GitHub Pages
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: dist
+
+  deploy:
+    name: Публикация на GitHub Pages
+    needs: check
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    concurrency:
+      group: pages
+      cancel-in-progress: false
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
+
+  smoke:
+    name: Smoke-тест опубликованной версии
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - run: npm ci
+      - name: Браузер для Playwright
+        run: npx playwright install --with-deps chromium
+      - name: Smoke и a11y по публичному адресу
+        run: npx playwright test
+        env:
+          SMOKE_BASE_URL: ${{ needs.deploy.outputs.page_url }}
+      - name: Отчёт Playwright
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v5
+        with:
+          name: reports-smoke
+          path: playwright-report/
+          retention-days: 14
