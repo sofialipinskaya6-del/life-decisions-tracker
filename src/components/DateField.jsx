@@ -15,10 +15,23 @@ const END_MONTH = new Date(2100, 11, 1)
  * вместо браузерного календаря. value — 'YYYY-MM-DD' или ''; onChange получает 'YYYY-MM-DD'.
  * Неделя с понедельника, подписи по-русски, месяц и год переключаются списками (1900–2100).
  */
-export default function DateField({ id, value, onChange, disabled, invalid, placeholder = 'Выберите дату', ...rest }) {
+export default function DateField({
+  id,
+  value,
+  onChange,
+  disabled,
+  invalid,
+  placeholder = 'Выберите дату',
+  'aria-label': ariaLabel,
+  ...rest
+}) {
   const [open, setOpen] = useState(false)
   const [thisMonth] = useState(() => new Date())
   const selected = isValidISODate(value) ? parseISODate(value) : undefined
+  const shown = selected ? formatDateNumeric(value) : placeholder
+  // Доступное имя включает видимый текст кнопки (WCAG 2.5.3 «Label in Name», найдено axe в ИДЗ2):
+  // «Через 1 неделю: 21.12.2026», а не только «Дата: Через 1 неделю».
+  const label = ariaLabel ? `${ariaLabel}: ${shown}` : undefined
   const pick = (iso) => {
     onChange(iso)
     setOpen(false)
@@ -32,13 +45,14 @@ export default function DateField({ id, value, onChange, disabled, invalid, plac
           variant="outline"
           disabled={disabled}
           aria-invalid={invalid || undefined}
+          aria-label={label}
           className={cn(
             'w-[152px] justify-between px-3 font-normal aria-invalid:bg-[var(--app-danger-bg)]',
             !selected && 'text-muted-foreground',
           )}
           {...rest}
         >
-          {selected ? formatDateNumeric(value) : placeholder}
+          {shown}
           <CalendarIcon className="text-muted-foreground" />
         </Button>
       </PopoverTrigger>

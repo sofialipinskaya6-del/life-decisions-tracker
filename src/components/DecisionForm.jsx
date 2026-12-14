@@ -271,7 +271,7 @@ export default function DecisionForm({ initial, withSchedule, submitLabel, onSub
                     <DateField
                       value={row.dueDate}
                       disabled={!row.enabled}
-                      aria-label={t ? `Дата: ${t.label}` : 'Своя дата'}
+                      aria-label={t ? t.label : 'Своя дата'}
                       onChange={(iso) => updateRow(row.rowId, { dueDate: iso, manual: true })}
                     />
                     {!t && (
