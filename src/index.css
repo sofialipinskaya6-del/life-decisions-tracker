@@ -1,0 +1,326 @@
+/*
+ * Стили приложения.
+ * Порядок слоёв: сброс Tailwind (base) → стили приложения (app) → компоненты и утилиты shadcn/ui.
+ * Поэтому классы компонентов shadcn перекрывают стили приложения, а стили приложения — сброс Tailwind.
+ */
+@layer theme, base, app, components, utilities;
+
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+@custom-variant dark (&:is(.dark *));
+
+/* Тема shadcn/ui по DESIGN.md (токены colors; палитра Style Guides, 22.11.2026). */
+:root {
+  --background: #ffffff; /* фон элементов и страницы (белый, 22.11.2026) */
+  --foreground: #121211; /* on-surface */
+  --card: #ffffff;
+  --card-foreground: #121211;
+  --popover: #ffffff;
+  --popover-foreground: #121211;
+  --primary: #ff8698; /* розовый палитры — только заливки; текст на нём тёмный (8.1:1) */
+  --primary-foreground: #121211;
+  --secondary: #f5f2f7; /* neutral */
+  --secondary-foreground: #121211;
+  --muted: #f5f2f7;
+  --muted-foreground: #5f5f5f; /* on-surface-muted */
+  --accent: #f5f2f7;
+  --accent-foreground: #121211;
+  --destructive: #b42318; /* error */
+  --border: #ece6ee; /* outline */
+  --input: #ece6ee;
+  --ring: #b0234a; /* фокус — тёмно-розовый акцент (6.6:1) */
+}
+
+/* Тени по DESIGN.md (Elevation & Depth): утилиты shadow-card, shadow-card-hover, shadow-dialog. */
+@theme {
+  --shadow-card: 0 1px 3px rgba(80, 40, 90, 0.07), 0 8px 24px rgba(80, 40, 90, 0.08);
+  --shadow-card-hover: 0 2px 6px rgba(80, 40, 90, 0.09), 0 14px 36px rgba(80, 40, 90, 0.13);
+  --shadow-dialog: 0 4px 8px rgba(80, 40, 90, 0.08), 0 24px 48px rgba(80, 40, 90, 0.18);
+}
+
+/* Скругления по DESIGN.md (токены rounded) заданы явно: sm 10px, md 14px, lg 24px; кнопки — таблетки (full). */
+@theme inline {
+  --radius-sm: 10px;
+  --radius-md: 14px;
+  --radius-lg: 24px;
+  --radius-xl: 28px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+}
+
+/* ---------- Стили приложения ---------- */
+@layer app {
+/* Цвета приложения по DESIGN.md. */
+:root {
+  --app-bg: #ffffff; /* фон страницы — белый (градиент и шары убраны по решению пользователя 22.11.2026) */
+  --app-neutral: #f5f2f7; /* подложки */
+  --app-surface: #ffffff;
+  --app-surface-muted: #f5f2f7; /* поля, клетки шкал, вторичные кнопки */
+  --app-text: #121211;
+  --app-muted: #5f5f5f;
+  --app-border: #ece6ee;
+  --app-primary: #ff8698; /* розовый палитры: заливки кнопок и выбранного */
+  --app-accent-hover: #ff6f85; /* наведение на розовую заливку (тёмный текст 7:1) */
+  --app-accent: #b0234a; /* тёмно-розовый: ссылки, активная вкладка, радиокнопки, чекбоксы */
+  --app-accent-soft: #ffe1e3; /* primary-soft: активная вкладка, плашки альтернатив, выбранный вариант */
+  --app-chart: #e0526f; /* линия и точки графика (3.75:1 к белому) */
+  --app-info-bg: #ddf2f6;
+  --app-info: #1f5f70;
+  --app-warn-bg: #ffe4d3;
+  --app-warn: #9a3f00;
+  --app-ok-bg: #e6f4dc;
+  --app-ok: #2f6b1f;
+  --app-danger-bg: #fdecec;
+  --app-danger: #b42318;
+  /* Декоративные цвета палитры — только заливки (шары фона, капли, маскот), не текст. */
+  --app-deco-pink: #ff8698;
+  --app-deco-yellow: #fff6a4;
+  --app-deco-green: #d2ebbf;
+  --app-deco-blue: #bce7f0;
+  --app-deco-purple: #8c86ff;
+  --app-deco-lilac: #e3defa;
+  /* Фон метки «просрочено»; на персиковой плашке «Пора оценить» — белый (см. .due-surface). */
+  --app-overdue-badge-bg: var(--app-warn-bg);
+  /* Вторичная кнопка (Button variant="outline") на фоне страницы: белая с лёгкой тенью. */
+  --app-btn2-bg: #ffffff;
+  --app-btn2-hover: #f5f2f7;
+  --app-btn2-shadow: 0 1px 2px rgba(80, 40, 90, 0.05), 0 4px 12px rgba(80, 40, 90, 0.07);
+  font-family: 'Nunito Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--app-text);
+  background: var(--app-bg);
+}
+
+/* Возвращаем браузерные умолчания, которые убирает сброс Tailwind (preflight). */
+p { margin: 1em 0; }
+a { text-decoration: underline; }
+::placeholder { opacity: revert; color: revert; }
+::-webkit-date-and-time-value { min-height: revert; text-align: revert; }
+::-webkit-datetime-edit, ::-webkit-datetime-edit-fields-wrapper, ::-webkit-datetime-edit-year-field,
+::-webkit-datetime-edit-month-field, ::-webkit-datetime-edit-day-field { padding: revert; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--app-bg); }
+/* Типографика по DESIGN.md (Nunito): headline-lg, headline-md, title. */
+h1 { font-size: 32px; font-weight: 800; line-height: 1.15; letter-spacing: -0.01em; margin: 0; }
+h2 { font-size: 22px; font-weight: 750; line-height: 1.3; margin: 0 0 14px; }
+h3 { font-size: 17px; font-weight: 700; line-height: 1.35; margin: 0; }
+a { color: var(--app-accent); }
+
+/* Ширина содержимого 1120px: на экране оценки шкалы 1–10 помещаются в одну строку (DESIGN.md: content-max). */
+.app-container { max-width: 1120px; margin: 0 auto; padding: 0 16px; }
+/* Снизу место, чтобы маскот не закрывал последние строки страницы. */
+.main { padding-top: 32px; padding-bottom: 140px; }
+
+/* Шапка — белая, тонкая линия снизу (DESIGN.md: header). */
+.header { background: var(--app-surface); border-bottom: 1px solid var(--app-border); position: relative; z-index: 20; }
+/* Шапка во всю ширину окна: название у левого края, вкладки у правого (отступ 16px от краёв);
+   при переносе на узком экране — отступы сверху и снизу и промежуток 8px между строками. */
+.header-inner { padding: 8px 16px; display: flex; align-items: center; justify-content: space-between; gap: 8px 16px; min-height: 60px; flex-wrap: wrap; }
+.logo { font-weight: 800; font-size: 17px; color: var(--app-text); text-decoration: none; }
+/* Вкладки — капсулы 36px (DESIGN.md: header-tab), активная — индиго на primary-soft. */
+.tabs { display: flex; gap: 4px; }
+.tab { padding: 6px 16px; border-radius: 9999px; font-size: 15px; font-weight: 600; line-height: 24px; text-decoration: none; color: var(--app-muted); transition: color 0.15s, background-color 0.15s; }
+.tab:hover { color: var(--app-text); }
+.tab.active { background: var(--app-accent-soft); color: var(--app-accent); font-weight: 700; }
+/* Справа в шапке: вкладки, имя вошедшего пользователя и «Выйти» (DESIGN.md: header-user). */
+.header-right { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+.header-user { display: flex; align-items: center; gap: 8px; padding-left: 16px; border-left: 1px solid var(--app-border); }
+/* На узком экране блок пользователя переносится на свою строку — без разделительной черты слева. */
+@media (max-width: 599px) { .header-user { border-left: 0; padding-left: 0; } }
+.header-user-name { font-size: 14px; color: var(--app-muted); max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Экран входа: карточка по центру на градиентном фоне (DESIGN.md: auth-card). */
+.auth-page { min-height: calc(100dvh - 57px - 72px); display: flex; align-items: center; justify-content: center; }
+.auth-card { width: 100%; max-width: 420px; padding: 28px; }
+.auth-title { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 0 0 4px; }
+.auth-lead { margin: 0 0 16px; }
+.auth-form-error { margin: 0 0 12px; }
+
+.page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+.section { margin: 32px 0; }
+/* Заголовок секции со своим управлением справа («Все решения» + «Сортировка»). */
+.section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; }
+.section-head h2 { margin: 0; }
+.sort-field { display: flex; align-items: center; gap: 8px; }
+.category-groups [data-slot='accordion-item'] + [data-slot='accordion-item'] { border-top: 1px solid var(--app-border); }
+.muted, .meta, .hint { color: var(--app-muted); }
+.meta, .hint { font-size: 0.9rem; }
+
+/* Карточки — Card, плашка «Пора оценить» — Alert (shadcn/ui). */
+[data-slot='card'] + [data-slot='card'] { margin-top: 12px; }
+/* Внутри карточек, диалога и белой шапки («Выйти») вторичная кнопка серая, без тени. */
+.header, [data-slot='card'], [data-slot='alert-dialog-content'] {
+  --app-btn2-bg: var(--app-surface-muted);
+  --app-btn2-hover: var(--app-border);
+  --app-btn2-shadow: 0 0 #0000;
+}
+/* Персиковая плашка «Пора оценить» (DESIGN.md: card-due): подписи — тёмно-оранжевым #9A3F00 (серый на персиковом — мало контраста),
+   метка «просрочено» — на белом. */
+.due-surface { --app-overdue-badge-bg: var(--app-surface); }
+.due-surface .meta, .due-surface .muted { color: var(--app-warn); }
+/* Цвет решения по средней оценке (src/lib/rating.js): карточка тонирована --rating-bg,
+   подписи и «Средняя оценка» — тёмным тоном того же цвета --rating-fg. */
+.rating-surface .meta, .rating-surface .muted { color: var(--rating-fg); }
+.rating-label { color: var(--rating-fg, var(--app-muted)); }
+.card-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.card-link { text-decoration: none; }
+
+.list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.row { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.row-stats { text-align: right; }
+.title { font-size: 17px; font-weight: 700; line-height: 1.35; }
+.title-link { font-size: 17px; font-weight: 700; line-height: 1.35; text-decoration: none; }
+/* Карточка решения: капля с лицом слева, название и подпись рядом. */
+.decision-main { display: flex; align-items: center; gap: 14px; min-width: 0; }
+/* Оценки N/10 — табличные цифры (numeric). */
+.row-stats, .field-view dd, [data-slot='card'] h3, .chart-value { font-variant-numeric: tabular-nums; }
+
+/* Кнопки — компонент Button из shadcn/ui. Ссылки-кнопки (asChild) не наследуют вид обычных ссылок. */
+a[data-slot='button'] { text-decoration: none; color: var(--app-text); }
+[data-slot='button']:not(:disabled) { cursor: pointer; }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+
+/* Формы */
+.form { display: grid; gap: 16px; }
+.form [data-slot='card'] + [data-slot='card'] { margin-top: 0; }
+.field { display: grid; gap: 4px; margin-bottom: 14px; }
+.required { color: var(--app-danger); }
+/* Поля — компоненты Input, Textarea, NativeSelect из shadcn/ui; ошибка подсвечивается через aria-invalid. */
+textarea { resize: vertical; }
+.error { color: var(--app-danger); font-size: 0.9rem; }
+
+/* Шкалы 1–10 и режимы — ToggleGroup, да / нет и альтернативы — RadioGroup, даты шаблона — Checkbox (shadcn/ui). */
+[data-slot='toggle-group-item']:not(:disabled), [data-slot='radio-group-item'], [data-slot='checkbox'] { cursor: pointer; }
+.checkbox { display: inline-flex; align-items: center; gap: 8px; min-width: 170px; }
+/* Варианты «Да / Нет» и альтернативы — таблетки, как ответы в Glimmer (DESIGN.md: choice-pill).
+   Выбранная — мягкий розовый с обводкой тёмно-розовым. */
+.radio { display: inline-flex; align-items: center; gap: 10px; min-width: 170px; padding: 9px 18px 9px 14px; border-radius: 9999px;
+  background: var(--app-surface-muted); transition: background-color 0.15s, box-shadow 0.15s; }
+.radio { position: relative; }
+/* Подпись растянута на всю таблетку: щелчок в любом месте выбирает вариант. */
+.radio label { cursor: pointer; }
+.radio label::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.radio:hover { background: var(--app-border); }
+.radio:has([data-state='checked']) { background: var(--app-accent-soft); box-shadow: inset 0 0 0 1.5px var(--app-accent); }
+.radio:has([aria-invalid='true']) { box-shadow: inset 0 0 0 1.5px var(--app-danger); }
+
+.chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+/* Плашки альтернатив — Badge (shadcn/ui), кнопка × внутри — своя. */
+.chip-remove { border: 0; background: none; padding: 0 2px; font: inherit; color: var(--app-muted); cursor: pointer; }
+.chip-remove:hover { color: var(--app-danger); }
+.alt-input { display: grid; gap: 8px; }
+.alt-add { display: flex; gap: 8px; }
+.subhead { margin: 16px 0 8px; font-size: 0.95rem; }
+[data-slot='card'] > [data-slot='button'] { margin-top: 8px; }
+.schedule-rows { list-style: none; padding: 0; margin: 0 0 12px; display: grid; gap: 8px; }
+.schedule-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* Страница решения */
+.timeline { display: grid; gap: 12px; align-content: start; }
+.timeline [data-slot='card'] + [data-slot='card'] { margin-top: 0; }
+.fields { margin: 0; display: grid; gap: 8px; }
+/* Подписи в списках «поле — значение» — label-caps: 12px капсом с разрядкой. */
+.field-view dt { font-size: 12px; font-weight: 600; line-height: 1.2; letter-spacing: 0.08em; text-transform: uppercase; color: var(--app-muted); margin-bottom: 2px; }
+.field-view dd { margin: 0; white-space: pre-wrap; }
+
+/* Блок графика оформлен как карточка (DESIGN.md: card). */
+.chart { margin: 0; background: var(--app-surface); border-radius: 24px; padding: 20px; box-shadow: var(--shadow-card); }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart-grid { stroke: var(--app-border); stroke-dasharray: 4 4; }
+.chart-label { fill: var(--app-muted); font-size: 12px; }
+.chart-value { fill: var(--app-text); font-size: 12px; font-weight: 600; }
+.chart-line { fill: none; stroke: var(--app-chart); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.chart-point { fill: var(--app-chart); stroke: var(--app-surface); stroke-width: 2; }
+.chart-point-start { fill: var(--app-surface); stroke: var(--app-chart); }
+.legend-start, .legend-review { color: var(--app-chart); }
+
+.review-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .review-layout { grid-template-columns: 1fr; } }
+
+/* Календарь: сетка месяца — одна карточка, дни без рамок (DESIGN.md: calendar). */
+.calendar-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.calendar-month { min-width: 160px; text-align: center; font-size: 17px; }
+.calendar-card { padding: 16px; }
+.calendar { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.calendar-weekday { text-align: center; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--app-muted); padding: 4px 0 8px; }
+.calendar-cell {
+  min-height: 72px; padding: 6px 4px; border: 0; border-radius: 16px; background: transparent;
+  font: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; color: var(--app-text);
+  transition: background-color 0.15s, box-shadow 0.15s;
+}
+.calendar-cell:hover { background: var(--app-neutral); }
+.calendar-cell-empty { cursor: default; }
+.calendar-cell-empty:hover { background: transparent; }
+.calendar-day { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 9999px; font-size: 15px; }
+/* «Сегодня» — число в сером кружке, полужирное; выбранный день — мягкий розовый с обводкой. */
+.calendar-cell.is-today .calendar-day { background: var(--app-border); font-weight: 800; }
+.calendar-cell.is-selected { background: var(--app-accent-soft); box-shadow: inset 0 0 0 1.5px var(--app-accent); }
+.calendar-marks { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; font-size: 0.9rem; line-height: 1; }
+.mark-decision { color: var(--app-accent); }
+.mark-planned { color: var(--app-muted); }
+.mark-overdue { color: var(--app-warn); font-weight: 800; }
+.mark-done { color: var(--app-ok); }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-size: 0.9rem; }
+
+/* Капли с лицами (DESIGN.md: mood-blob) и блок средней оценки на странице решения. */
+.mood-blob { flex-shrink: 0; display: block; }
+.rating-block { display: inline-flex; align-items: center; gap: 12px; margin-top: 12px; padding: 10px 18px 10px 12px; border-radius: 24px; background: var(--rating-bg); }
+.rating-block-label { font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--rating-fg); }
+.rating-block-value { font-size: 32px; font-weight: 800; line-height: 1; font-variant-numeric: tabular-nums; color: var(--app-text); }
+.rating-block-value small { font-size: 15px; font-weight: 700; color: var(--rating-fg); }
+/* Пустые состояния: капля с лицом рядом с текстом или над ним. */
+.empty-inline { display: flex; align-items: center; gap: 12px; margin: 0; }
+.empty-state { display: grid; justify-items: center; gap: 4px; }
+.empty-state p { margin: 4px 0; }
+
+/* Маскот (DESIGN.md: mascot): идёт вдоль нижнего края окна, щелчки проходят сквозь него,
+   лежит ниже меню, выпадающих календарей и диалогов (у них z-index 50). */
+.mascot { position: fixed; left: 0; bottom: 4px; z-index: 30; pointer-events: none; transition-property: transform; transition-timing-function: linear; will-change: transform; }
+.mascot-flip { transition: transform 0.2s; }
+.mascot svg { display: block; overflow: visible; filter: drop-shadow(0 6px 10px rgb(80 40 90 / 0.12)); }
+.mascot :is(.mascot-leg, .mascot-arm-wave, .mascot-arm-swing-left, .mascot-arm-swing-right, .mascot-eyes, .mascot-bob, .mascot-heart, .mascot-steam) {
+  transform-box: fill-box;
+}
+.mascot .mascot-leg, .mascot .mascot-arm-swing-left, .mascot .mascot-arm-swing-right { transform-origin: top center; }
+.mascot .mascot-arm-wave { transform-origin: bottom left; animation: mascot-wave 0.9s ease-in-out infinite alternate; }
+.mascot .mascot-eyes { transform-origin: center; animation: mascot-blink 5s infinite; }
+.mascot .mascot-heart { transform-origin: center; animation: mascot-pulse 1.2s ease-in-out infinite; }
+.mascot .mascot-steam { animation: mascot-steam 2.4s ease-in-out infinite; }
+.mascot-walk .mascot-leg-left, .mascot-walk .mascot-arm-swing-right { animation: mascot-swing 0.5s ease-in-out infinite alternate; }
+.mascot-walk .mascot-leg-right, .mascot-walk .mascot-arm-swing-left { animation: mascot-swing 0.5s ease-in-out infinite alternate-reverse; }
+.mascot-walk .mascot-bob { animation: mascot-bob 0.25s ease-in-out infinite alternate; }
+@keyframes mascot-swing { from { transform: rotate(-14deg); } to { transform: rotate(14deg); } }
+@keyframes mascot-bob { from { transform: translateY(0); } to { transform: translateY(-3px); } }
+@keyframes mascot-wave { from { transform: rotate(-10deg); } to { transform: rotate(14deg); } }
+@keyframes mascot-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(0.1); } }
+@keyframes mascot-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.15); } }
+@keyframes mascot-steam { 0%, 100% { opacity: 0.2; transform: translateY(2px); } 50% { opacity: 1; transform: translateY(-2px); } }
+@media (max-width: 899px) { .mascot { display: none; } }
+@media (prefers-reduced-motion: reduce) { .mascot, .mascot * { animation: none !important; transition: none !important; } }
+}
