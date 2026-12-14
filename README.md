@@ -2,7 +2,28 @@
 
 Веб-приложение для рефлексии. Человек записывает важное решение (работа, переезд, отношения, деньги, учёба) как «капсулу»: желаемый результат, страхи, альтернативы, уверенность. Потом приложение по графику напоминает вернуться и оценить решение, а график и лента показывают, как отношение к выбору меняется со временем. Рассчитано на ноутбук, работает локально, без сервера: данные хранятся в браузере.
 
-Учебный проект (ИДЗ1). Приложение не опубликовано, запускается на своём компьютере.
+Учебный проект (ИДЗ1 → ИДЗ2).
+
+- **Приложение:** https://sofialipinskaya6-del.github.io/life-decisions-tracker/
+- **Код:** https://github.com/sofialipinskaya6-del/life-decisions-tracker
+- **Запуски CI/CD:** https://github.com/sofialipinskaya6-del/life-decisions-tracker/actions
+
+[![CI/CD](https://github.com/sofialipinskaya6-del/life-decisions-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/sofialipinskaya6-del/life-decisions-tracker/actions/workflows/ci.yml)
+
+## Как проверить по ссылке
+
+1. Откройте https://sofialipinskaya6-del.github.io/life-decisions-tracker/ (можно в приватном окне).
+2. «Регистрация» → любое имя, вымышленный email (например `test@example.test`) и пароль от 6 символов. **Вход учебный: настоящий пароль не вводите.** Готового аккаунта нет — аккаунты и записи хранятся только в вашем браузере.
+3. «+ Новое решение» → название, уверенность и влияние (1–10) → «Сохранить решение». Откроется страница решения.
+4. «Оценить сейчас» → ответы да / нет, удачность и влияние → «Сохранить оценку». На странице решения появится средняя оценка и график.
+5. Обновите страницу (F5) — решение и оценка на месте. «Выйти» → зарегистрируйте второй аккаунт — решений первого в нём нет.
+
+## Что изменилось после ИДЗ1
+
+- Git-репозиторий с историей, публикация на GitHub Pages по HTTPS.
+- Автотесты: Vitest (юнит и компоненты) и Playwright (smoke и доступность).
+- CI/CD в GitHub Actions: проверки → сборка → публикация → smoke-тест опубликованной версии.
+- Аудит безопасности ([SECURITY_AUDIT.md](SECURITY_AUDIT.md)): пароль — PBKDF2 с солью вместо SHA-256 без соли, Content-Security-Policy, предупреждение об учебном входе; исправлена найденная тестом доступности ошибка в подписях полей дат.
 
 ## Требования
 
@@ -33,6 +54,13 @@
    ```
 
 6. Откройте в браузере http://localhost:5173.
+
+Короткая версия для macOS / Linux / Git Bash:
+
+```bash
+npm ci
+npm run dev
+```
 
 Сервер работает, пока открыт терминал. Остановить — `Ctrl+C`.
 
@@ -74,13 +102,38 @@
    Если Chrome не даёт вставить текст в консоль, он попросит один раз набрать `allow pasting` (или «разрешить вставку») — наберите и вставьте снова.
 3. Зарегистрируйтесь. На вкладке «Сегодня» появятся 7 решений.
 
-## Сборка и проверка
+## Тесты
+
+| Команда | Что проверяет |
+|---|---|
+| `npm test` | Vitest: слой данных (создание, оценка, повтор, запечатывание через 24 часа, изоляция аккаунтов, испорченные данные), вход (хеш с солью, ошибки, дубль email), даты и сортировка, интерфейс в jsdom (регистрация → новое решение → страница решения, ошибки пустой формы, двойной клик «Сохранить», второй аккаунт не видит записи первого) |
+| `npm run test:coverage` | то же с отчётом покрытия в `coverage/` |
+| `npm run test:e2e` | Playwright: smoke-тесты основного сценария и аудит доступности (axe, WCAG 2.1 AA). Без переменных сам собирает проект и поднимает `vite preview` на http://localhost:4173 |
+| `npm run test:smoke` | только smoke-тесты |
+
+Перед первым запуском Playwright один раз установите браузер: `npx playwright install chromium`.
+
+Проверить опубликованную версию (PowerShell):
+
+```powershell
+$env:SMOKE_BASE_URL = 'https://sofialipinskaya6-del.github.io/life-decisions-tracker/'
+npx.cmd playwright test
+```
+
+## Переменные окружения
+
+Секретов нет: внешних сервисов приложение не использует, smoke-тесты создают вымышленные аккаунты на лету. Необязательные настройки — в [.env.example](.env.example):
+
+- `BASE_PATH` — подпапка сайта при сборке (в CI — `/life-decisions-tracker/`), по умолчанию `/`;
+- `SMOKE_BASE_URL` — адрес, который проверяет Playwright, по умолчанию локальный preview.
+
+## Сборка и проверка кода
 
 ```powershell
 npm.cmd run build
 ```
 
-Собирает сайт в папку `dist`. Vite предупреждает, что основной файл JS больше 500 КБ: это ожидаемо, сборка проходит.
+Собирает сайт в папку `dist` (и копию `index.html` как `404.html` для прямых ссылок на GitHub Pages). Vite предупреждает, что основной файл JS больше 500 КБ: это ожидаемо, сборка проходит.
 
 ```powershell
 npm.cmd run preview
@@ -94,7 +147,19 @@ npm.cmd run lint
 
 Проверка кода (oxlint). Ожидаются шесть предупреждений и ни одной ошибки: `only-export-components` в `AuthContext.jsx`, `ui/button.jsx`, `ui/badge.jsx`, `ui/toggle.jsx` и два `set-state-in-effect` в `storage/hooks.js`.
 
-Автотестов в проекте нет.
+## CI/CD
+
+[.github/workflows/ci.yml](.github/workflows/ci.yml):
+
+1. **Проверки и сборка** (каждый push и pull request): `npm ci`, lint, юнит-тесты с покрытием, сборка с `BASE_PATH`, Playwright на локальном preview этой сборки. Отчёты — артефакты запуска.
+2. **Публикация на GitHub Pages** (только push в `main` после успешных проверок), окружение `github-pages`.
+3. **Smoke-тест опубликованной версии** — Playwright по публичному HTTPS-адресу.
+
+Настройка в GitHub: Settings → Pages → Source: **GitHub Actions**. Секреты не нужны.
+
+## Безопасность
+
+Отчёт аудита — [SECURITY_AUDIT.md](SECURITY_AUDIT.md). Главное: вход учебный, без сервера; данные лежат только в браузере. Все сайты `*.github.io` одного владельца делят одно хранилище браузера, поэтому настоящие пароли и личные данные вводить не стоит.
 
 ## Документы
 
@@ -103,9 +168,11 @@ npm.cmd run lint
 - [ARCHITECTURE.md](ARCHITECTURE.md) — устройство кода и структура данных, диаграммы.
 - [REFERENCE_COMPARISON.md](REFERENCE_COMPARISON.md) — сравнение сайта с референсами и ссылки на источники образцов (образцы — папка `референсы_v2`).
 - [AUDIT_ITOG.md](AUDIT_ITOG.md) — сверка с требованиями итоговой части ИДЗ1.
+- [SECURITY_AUDIT.md](SECURITY_AUDIT.md) — аудит безопасности перед публикацией (ИДЗ2).
+- [IDZ2.md](IDZ2.md) — сверка с критериями ИДЗ2 и текст для формы сдачи.
 - [РЕФЛЕКСИЯ.md](РЕФЛЕКСИЯ.md) — рефлексия.
-- Папка `ИДЗ1_Липинская_София` — материалы для сдачи: PRD, DESIGN, ARCHITECTURE, README, REFERENCE_COMPARISON, РЕФЛЕКСИЯ, скриншоты (`итог`), референсы с `ИСТОЧНИКИ.txt`, материалы промежуточной части.
+- Папка сдачи ИДЗ1, архивы прошлых сдач и картинки-образцы в публичный репозиторий не входят (копии документов и чужие изображения).
 
 ## Стек
 
-React 19 + Vite 8 (JavaScript), react-router-dom, shadcn/ui на Radix, Tailwind CSS 4, шрифт Nunito (`@fontsource-variable/nunito`), календарь выбора даты — react-day-picker. Данные — `localStorage` через `src/storage/`.
+React 19 + Vite 8 (JavaScript), react-router-dom, shadcn/ui на Radix, Tailwind CSS 4, шрифт Nunito (`@fontsource-variable/nunito`), календарь выбора даты — react-day-picker. Данные — `localStorage` через `src/storage/`. Тесты — Vitest + Testing Library, Playwright + axe-core. CI/CD — GitHub Actions, хостинг — GitHub Pages.

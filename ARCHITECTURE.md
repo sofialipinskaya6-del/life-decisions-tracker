@@ -64,7 +64,7 @@ localStorage
 
 ## 2. Хранение: ключи localStorage
 
-Ограничения хранения (один браузер и один адрес, нет сервера, хеш без соли и т. д.) — в [PRD.md, раздел 6](PRD.md#6-хранение-данных-и-ограничения). Здесь — только формат.
+Ограничения хранения (один браузер и один адрес, нет сервера, хеш пароля в браузере и т. д.) — в [PRD.md, раздел 6](PRD.md#6-хранение-данных-и-ограничения). Здесь — только формат.
 
 | Ключ | Кто пишет | Что хранит |
 |---|---|---|
@@ -84,7 +84,12 @@ localStorage
       "id": "3f1c…-uuid",
       "name": "Аня",
       "email": "anya@example.test",
-      "passwordHash": "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92",
+      "passwordKdf": {
+        "algo": "PBKDF2-SHA-256",
+        "iterations": 600000,
+        "salt": "9b1f…(32 hex-знака)",
+        "hash": "4e07…(64 hex-знака)"
+      },
       "createdAt": "2026-11-22T10:15:00.000Z"
     }
   ]
@@ -171,7 +176,8 @@ localStorage
 | `id` | string (UUID) | обяз. | `crypto.randomUUID()` |
 | `name` | string | обяз. | без пробелов по краям |
 | `email` | string | обяз. | в нижнем регистре, без пробелов по краям; уникален в браузере |
-| `passwordHash` | string (hex, 64 знака) | обяз. | SHA-256 пароля (`crypto.subtle`), без соли |
+| `passwordKdf` | object | обяз. (с ИДЗ2) | хеш пароля: `{ algo: "PBKDF2-SHA-256", iterations: 600000, salt, hash }` — соль 16 байт и хеш 32 байта в hex (`crypto.subtle`). Сам пароль не хранится |
+| `passwordHash` | string (hex, 64 знака) | только у старых аккаунтов | SHA-256 без соли (формат до ИДЗ2). При успешном входе заменяется на `passwordKdf` и удаляется |
 | `createdAt` | string (ISO) | обяз. | момент регистрации |
 
 В интерфейс (`AuthContext.user`) попадают только `id`, `name`, `email`.
@@ -272,7 +278,7 @@ erDiagram
         string id PK
         string name
         string email "уникален"
-        string passwordHash "SHA-256"
+        object passwordKdf "PBKDF2 с солью"
         string createdAt
     }
     SESSION {
@@ -333,7 +339,7 @@ sequenceDiagram
     U->>P: email и пароль, «Войти»
     P->>A: login()
     A->>UR: login({ email, password })
-    UR->>LS: читает ldt:v1:users, сверяет SHA-256
+    UR->>LS: читает ldt:v1:users, сверяет PBKDF2 с солью
     UR->>LS: пишет ldt:v1:session
     UR-->>A: { id, name, email }
     A-->>P: user задан, возврат на /new
@@ -381,4 +387,4 @@ stateDiagram-v2
 
 ## 7. Ограничения хранения
 
-См. [PRD.md, раздел 6 «Хранение данных и ограничения»](PRD.md#6-хранение-данных-и-ограничения): что данные живут в одном браузере на одном адресе, нет сервера и серверной проверки прав, хеш пароля без соли, очистка браузера удаляет всё, `crypto.subtle` только на localhost или https, объём localStorage.
+См. [PRD.md, раздел 6 «Хранение данных и ограничения»](PRD.md#6-хранение-данных-и-ограничения): что данные живут в одном браузере на одном адресе, нет сервера и серверной проверки прав, хеш пароля хранится в браузере, очистка браузера удаляет всё, `crypto.subtle` только на localhost или https, объём localStorage.
