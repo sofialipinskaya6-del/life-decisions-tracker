@@ -1,0 +1,16 @@
+Референсы итоговой части ИДЗ1 (с 22.11.2026; в промежуточной части — приложение Eva, папка «eva»).
+
+1_маскот.jpg — набор стикеров «розовое облачко» (Cute pink cloud character set with various poses, Magnific/Freepik; найдено через Pinterest). Что взято: стиль маскота (форма-облачко, линейные руки и ноги, простое лицо, позы). Маскот на сайте нарисован заново, не скопирован.
+   Источник: https://www.magnific.com/premium-vector/cute-pink-cloud-character-set-with-various-poses-playful-fluffy-cloud-mascot-vector-illustration_428394083.htm
+
+2_оформление_Glimmer.jpg — экраны мобильного приложения Glimmer (осознанность и медитации), Dribbble; найдено через Pinterest. Что взято: крупные скругления, кнопки и варианты ответа — «таблетки», много воздуха, персонажи с лицами, общая структура экранов.
+   Источник: https://cdn.dribbble.com/userupload/44742688/file/c63d1fb40820b19ae096f7ec2f4db5eb.jpg
+
+3_палитра_style_guides.jpg — гайд Style Guides из кейса «Revamping Flo - in Domingo's style (Case study)», проект Clean Interfaces Archive на Behance (пин Elite UI Resources на Pinterest). Что взято: палитра #FF8698, #D2EBBF, #FFF6A4, #FF8A49, #BCE7F0, #121211, шрифт Nunito, капли с лицами.
+   Источник: https://www.behance.net/gallery/251343529/Clean-Interfaces-Archive
+
+Первичный референс (промежуточная часть) — приложение Eva Calendar (Daily Planner), папка «eva».
+   Источники: https://web.evacalendar.app/
+              https://apps.apple.com/us/app/eva-calendar-daily-planner/id6759334860
+
+Сравнение с сайтом — REFERENCE_COMPARISON.md в корне проекта; скриншоты сайта — папка «итог» в материалах сдачи ИДЗ1.
