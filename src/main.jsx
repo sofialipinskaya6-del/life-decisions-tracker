@@ -10,7 +10,8 @@ import './index.css'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <AuthProvider>
-      <BrowserRouter>
+      {/* basename — подпапка сайта на GitHub Pages (vite.config.js: base). */}
+      <BrowserRouter basename={import.meta.env.BASE_URL}>
         <App />
       </BrowserRouter>
     </AuthProvider>
