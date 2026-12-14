@@ -6,7 +6,13 @@ import { createDecision, register, testAccount } from './helpers.js'
 test('сайт открывается: без входа — экран входа с предупреждением об учебном входе', async ({ page }) => {
   const errors = []
   page.on('pageerror', (error) => errors.push(error.message))
-  page.on('console', (msg) => msg.type() === 'error' && errors.push(msg.text()))
+  page.on('console', (msg) => {
+    if (msg.type() !== 'error') return
+    // GitHub Pages отдаёт прямую ссылку (/calendar) через 404.html с кодом 404 — это ожидаемо,
+    // приложение при этом загружается. Остальные ошибки (скрипты, стили, CSP) считаем сбоем.
+    const isDocument404 = msg.text().includes('status of 404') && msg.location().url === page.url()
+    if (!isDocument404) errors.push(`${msg.text()} ${msg.location().url}`)
+  })
 
   await page.goto('./calendar')
   await expect(page.getByRole('heading', { name: 'Трекер решений' })).toBeVisible()
