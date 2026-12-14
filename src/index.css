@@ -160,6 +160,7 @@ a { color: var(--app-accent); }
 .auth-title { font-size: 26px; font-weight: 800; line-height: 1.2; margin: 0 0 4px; }
 .auth-lead { margin: 0 0 16px; }
 .auth-form-error { margin: 0 0 12px; }
+.auth-note { margin: 16px 0 0; text-align: center; }
 
 .page-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
 .section { margin: 32px 0; }

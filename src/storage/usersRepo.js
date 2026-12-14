@@ -1,5 +1,6 @@
 // Mock-авторизация без сервера: пользователи и сессия в localStorage этого браузера.
-// Пароль хранится как SHA-256 (crypto.subtle) без соли — это демо, а не защита.
+// Пароль хранится как PBKDF2-SHA-256 со случайной солью (crypto.subtle). Это всё ещё демо:
+// без сервера данные защищены только тем, что у постороннего нет доступа к браузеру.
 import { copyDecisionsToUser } from './decisionsRepo.js'
 
 const SCHEMA_VERSION = 1
@@ -44,12 +45,59 @@ function saveUsers(users) {
   localStorage.setItem(USERS_KEY, JSON.stringify({ schemaVersion: SCHEMA_VERSION, users }))
 }
 
-async function hashPassword(password) {
+/** Параметры хеша (ИДЗ2, аудит безопасности): соль 16 байт, 600 000 итераций — рекомендация OWASP для PBKDF2-SHA-256. */
+export const PASSWORD_ALGO = 'PBKDF2-SHA-256'
+export const PBKDF2_ITERATIONS = 600_000
+const SALT_BYTES = 16
+
+function requireSubtle() {
   if (!globalThis.crypto?.subtle) {
     throw new AuthError('Браузер не поддерживает шифрование: откройте сайт через localhost или https.')
   }
-  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(password))
-  return Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('')
+  return crypto.subtle
+}
+
+const toHex = (bytes) => Array.from(new Uint8Array(bytes), (b) => b.toString(16).padStart(2, '0')).join('')
+const fromHex = (hex) => new Uint8Array(hex.match(/../g).map((h) => parseInt(h, 16)))
+
+async function pbkdf2(password, saltHex, iterations) {
+  const subtle = requireSubtle()
+  const key = await subtle.importKey('raw', new TextEncoder().encode(password), 'PBKDF2', false, ['deriveBits'])
+  const bits = await subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: fromHex(saltHex), iterations }, key, 256)
+  return toHex(bits)
+}
+
+/** Запись passwordKdf: { algo, iterations, salt, hash } — сам пароль не хранится. */
+async function createPasswordRecord(password) {
+  const salt = toHex(crypto.getRandomValues(new Uint8Array(SALT_BYTES)))
+  return { algo: PASSWORD_ALGO, iterations: PBKDF2_ITERATIONS, salt, hash: await pbkdf2(password, salt, PBKDF2_ITERATIONS) }
+}
+
+/** Хеш первой версии (до ИДЗ2): SHA-256 без соли — нужен только чтобы проверить и обновить старые аккаунты. */
+async function legacySha256(password) {
+  return toHex(await requireSubtle().digest('SHA-256', new TextEncoder().encode(password)))
+}
+
+/** Сравнение строк без раннего выхода: время не зависит от того, где первое различие. */
+function safeEqual(a, b) {
+  if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
+}
+
+// Для несуществующего email считаем хеш всё равно: время ответа не выдаёт, есть ли такой аккаунт.
+const DUMMY_SALT = '00'.repeat(SALT_BYTES)
+
+/** true — пароль подходит. Поддерживает старый формат passwordHash (SHA-256 без соли). */
+async function verifyPassword(user, password) {
+  if (user?.passwordKdf?.algo === PASSWORD_ALGO) {
+    const { salt, iterations, hash } = user.passwordKdf
+    return safeEqual(await pbkdf2(password, salt, iterations), hash)
+  }
+  if (user?.passwordHash) return safeEqual(await legacySha256(password), user.passwordHash)
+  await pbkdf2(password, DUMMY_SALT, PBKDF2_ITERATIONS)
+  return false
 }
 
 /** Данные пользователя для интерфейса — без хеша пароля. */
@@ -83,7 +131,7 @@ export const usersRepo = {
       id: newId(),
       name: name.trim(),
       email: normalized,
-      passwordHash: await hashPassword(password),
+      passwordKdf: await createPasswordRecord(password),
       createdAt: new Date().toISOString(),
     }
     // Первая регистрация в этом браузере получает записи, сделанные до появления входа.
@@ -94,10 +142,16 @@ export const usersRepo = {
   },
 
   async login({ email, password }) {
-    const user = loadUsers().find((u) => u.email === normalizeEmail(email))
-    const hash = await hashPassword(password)
-    if (!user || user.passwordHash !== hash) {
+    const users = loadUsers()
+    const user = users.find((u) => u.email === normalizeEmail(email))
+    if (!(await verifyPassword(user, password))) {
       throw new AuthError('Неверный email или пароль')
+    }
+    // Аккаунт со старым хешем (SHA-256 без соли) при входе переводится на PBKDF2 с солью.
+    if (user.passwordHash) {
+      const { passwordHash: _legacy, ...rest } = user
+      const upgraded = { ...rest, passwordKdf: await createPasswordRecord(password) }
+      saveUsers(users.map((u) => (u.id === user.id ? upgraded : u)))
     }
     return startSession(user)
   },
